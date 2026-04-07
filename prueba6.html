@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Silabómetro Inteligente 2.0</title>
+    <style>
+        body { font-family: 'Comic Sans MS', sans-serif; background: #e8f5e9; text-align: center; padding: 30px; }
+        .box { background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); max-width: 450px; margin: auto; border: 3px solid #4caf50; }
+        input { padding: 10px; font-size: 18px; border-radius: 10px; border: 2px solid #ddd; margin: 10px; width: 80%; }
+        .rpta-input { width: 50px; text-align: center; }
+        button { background: #4caf50; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 15px; cursor: pointer; transition: 0.2s; }
+        button:active { transform: scale(0.95); }
+        #resultado { margin-top: 20px; font-size: 20px; font-weight: bold; min-height: 50px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h1>🔍 El Silabómetro</h1>
+        <p>Escribe una palabra y adivina sus sílabas:</p>
+        
+        <input type="text" id="palabraIngresada" placeholder="Escribe aquí (ej: Mariposa)">
+        <br>
+        <span>Yo creo que tiene:</span>
+        <input type="number" id="apuestaSyllabas" class="rpta-input">
+        <br>
+        <button onclick="analizar()">Verificar Palabra</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <audio id="sndCorrecto" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+    <audio id="sndError" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+
+<script>
+    function contarSilabas(palabra) {
+        palabra = palabra.toLowerCase();
+        if(palabra.length <= 3) return 1; 
+        const matches = palabra.match(/[aeiouáéíóúü]+/g);
+        return matches ? matches.length : 1;
+    }
+
+    function analizar() {
+        let palabra = document.getElementById('palabraIngresada').value;
+        let apuesta = document.getElementById('apuestaSyllabas').value;
+        let display = document.getElementById('resultado');
+        
+        // Referencias a los sonidos
+        let sonidoExito = document.getElementById('sndCorrecto');
+        let sonidoFallo = document.getElementById('sndError');
+
+        if (!palabra || !apuesta) {
+            alert("Por favor, completa ambos campos");
+            return;
+        }
+
+        let totalReal = contarSilabas(palabra);
+
+        // DECISIÓN LÓGICA
+        if (apuesta == totalReal) {
+            // SALIDA DE ÉXITO
+            display.innerHTML = "✅ ¡Correcto! <b>" + palabra.toUpperCase() + "</b> tiene " + totalReal + " sílabas.";
+            display.style.color = "green";
+            sonidoExito.play(); // Ejecutar Proceso de Audio
+        } else {
+            // SALIDA DE ERROR
+            display.innerHTML = "❌ ¡Casi! Según mis cálculos, <b>" + palabra.toUpperCase() + "</b> tiene " + totalReal + " sílabas.";
+            display.style.color = "red";
+            sonidoFallo.play(); // Ejecutar Proceso de Audio
+        }
+    }
+</script>
+
+</body>
+</html>
